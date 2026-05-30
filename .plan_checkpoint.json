@@ -1,0 +1,631 @@
+{
+  "plan_items": [
+    {
+      "item_number": 1,
+      "title": "Foundation \u2014 shared models, DB schemas, config, utilities",
+      "goal": "Define all shared Pydantic and SQLAlchemy models, enums, DB schema, environment config, and utility functions required by all backend modules. This includes: User, Opportunity, AISummary models; enums for status/priority/currency; shared config for env validation; and DB schema creation and seeding logic.",
+      "files": [
+        {
+          "path": "backend/shared/models.py",
+          "action": "create",
+          "purpose": "All Pydantic models and enums as per SPEC.md \u00a72.1."
+        },
+        {
+          "path": "backend/models.py",
+          "action": "create",
+          "purpose": "All SQLAlchemy ORM models for User, Opportunity, AISummary, with relationships and indexes."
+        },
+        {
+          "path": "backend/shared/utils.py",
+          "action": "create",
+          "purpose": "Shared utility functions (e.g., password hashing, ID generation, date helpers)."
+        },
+        {
+          "path": "backend/db.py",
+          "action": "create",
+          "purpose": "DB connection/session management, auto-init, and seed logic for SQLite."
+        },
+        {
+          "path": "backend/shared/config.py",
+          "action": "create",
+          "purpose": "Environment variable validation and loading (python-dotenv, pydantic-settings)."
+        },
+        {
+          "path": "backend/schemas.py",
+          "action": "create",
+          "purpose": "Pydantic schemas for API endpoints (importing from shared/models.py)."
+        },
+        {
+          "path": "requirements.txt",
+          "action": "create",
+          "purpose": "All backend dependencies: fastapi, sqlalchemy, pydantic, python-dotenv, httpx, pytest, coverage, alembic, passlib, jose, etc."
+        }
+      ],
+      "dependencies": "None",
+      "validation": "Run `pytest backend/tests/` and verify all model and DB tests pass; run `python backend/db.py` to ensure DB and seed logic work.",
+      "status": "done",
+      "role_id": "role-tl",
+      "role_category": "technical_lead",
+      "wave": 1
+    },
+    {
+      "item_number": 2,
+      "title": "Authentication \u2014 login endpoint, JWT logic, user CRUD",
+      "goal": "Implement authentication endpoints (`/api/auth/login`), JWT token issuance/validation, and user CRUD endpoints (`/api/users`, `/api/users/{user_id}`) as per SPEC.md. Enforce password hashing, email uniqueness, and role checks (admin/editor/visor). All endpoints use Pydantic schemas from Item 1.",
+      "files": [
+        {
+          "path": "backend/auth.py",
+          "action": "create",
+          "purpose": "Auth endpoints, JWT logic, password hashing/verification."
+        },
+        {
+          "path": "backend/routers/users.py",
+          "action": "create",
+          "purpose": "User CRUD endpoints."
+        },
+        {
+          "path": "backend/dependencies.py",
+          "action": "create",
+          "purpose": "FastAPI dependencies for auth, role checks, and DB session."
+        },
+        {
+          "path": "backend/tests/test_auth.py",
+          "action": "create",
+          "purpose": "Tests for login, JWT, and error cases."
+        },
+        {
+          "path": "backend/tests/test_users.py",
+          "action": "create",
+          "purpose": "Tests for user CRUD, role enforcement, and validation."
+        }
+      ],
+      "dependencies": "Item 1",
+      "validation": "Run `pytest backend/tests/test_auth.py backend/tests/test_users.py` and verify all tests pass; POST to `/api/auth/login` returns a valid JWT and user info.",
+      "status": "done",
+      "role_id": "role-be",
+      "role_category": "backend_developer",
+      "wave": 2
+    },
+    {
+      "item_number": 3,
+      "title": "Opportunities \u2014 CRUD, filtering, detail, logical delete",
+      "goal": "Implement all opportunity endpoints: list with pagination/filtering (`/api/opportunities`), create, update, delete (logical and physical), and detail view (`/api/opportunities/{id}`). Filtering supports status, responsible, priority, and search. Enforce field validation and business rules as per SPEC.md and requirements.",
+      "files": [
+        {
+          "path": "backend/crud.py",
+          "action": "create",
+          "purpose": "CRUD logic for opportunities (and users if needed)."
+        },
+        {
+          "path": "backend/routers/opportunities.py",
+          "action": "create",
+          "purpose": "Opportunity endpoints (GET/POST/PUT/DELETE, filtering)."
+        },
+        {
+          "path": "backend/tests/test_opportunities.py",
+          "action": "create",
+          "purpose": "Tests for all opportunity endpoints, including filtering, pagination, and logical delete."
+        }
+      ],
+      "dependencies": "Item 1",
+      "validation": "Run `pytest backend/tests/test_opportunities.py` and verify all CRUD and filter tests pass; GET `/api/opportunities` returns paginated, filtered results.",
+      "status": "done",
+      "role_id": "role-be",
+      "role_category": "backend_developer",
+      "wave": 2
+    },
+    {
+      "item_number": 4,
+      "title": "AI Assistant \u2014 AI endpoints, integration, summaries, recommendations",
+      "goal": "Implement AI assistant endpoints: `/api/ai/query`, `/api/opportunities/{id}/ai-summary` (GET/POST). Integrate with external AI API (httpx), generate summaries, recommendations, and controlled responses as per requirements. Ensure all AI responses are based on real DB data, with traceability and error handling.",
+      "files": [
+        {
+          "path": "backend/ai_assistant.py",
+          "action": "create",
+          "purpose": "AI integration logic, prompt construction, response parsing, summary generation."
+        },
+        {
+          "path": "backend/routers/ai.py",
+          "action": "create",
+          "purpose": "AI assistant endpoints."
+        },
+        {
+          "path": "backend/tests/test_ai_assistant.py",
+          "action": "create",
+          "purpose": "Tests for AI endpoints, including mock AI API, happy/error paths, and data-based responses."
+        }
+      ],
+      "dependencies": "Item 1",
+      "validation": "Run `pytest backend/tests/test_ai_assistant.py` and verify all AI endpoints return correct, data-driven responses; POST `/api/ai/query` returns answer and opportunities.",
+      "status": "done",
+      "role_id": "role-be",
+      "role_category": "backend_developer",
+      "wave": 2
+    },
+    {
+      "item_number": 5,
+      "title": "Health, Metrics, and Export \u2014 healthcheck, Prometheus, export endpoints",
+      "goal": "Implement healthcheck (`/api/health`), Prometheus metrics (`/metrics`), and export endpoints (`/api/opportunities/export/pdf`, `/api/opportunities/export/html`). Healthcheck returns status and timestamp. Metrics expose Prometheus-compatible stats. Export endpoints return filtered opportunities as PDF/HTML (basic formatting, no advanced styling).",
+      "files": [
+        {
+          "path": "backend/routers/health.py",
+          "action": "create",
+          "purpose": "Healthcheck endpoint."
+        },
+        {
+          "path": "backend/routers/export.py",
+          "action": "create",
+          "purpose": "Export endpoints for PDF/HTML."
+        },
+        {
+          "path": "backend/tests/test_main.py",
+          "action": "create",
+          "purpose": "Tests for healthcheck and metrics."
+        },
+        {
+          "path": "backend/tests/test_crud.py",
+          "action": "create",
+          "purpose": "Tests for export endpoints (PDF/HTML content, filtering)."
+        }
+      ],
+      "dependencies": "Item 1",
+      "validation": "Run `pytest backend/tests/test_main.py backend/tests/test_crud.py`; GET `/api/health` returns status; GET `/metrics` returns Prometheus format; export endpoints return files.",
+      "status": "done",
+      "role_id": "role-be",
+      "role_category": "backend_developer",
+      "wave": 2
+    },
+    {
+      "item_number": 6,
+      "title": "Backend API Entrypoint & Routing \u2014 FastAPI app, router registration, startup",
+      "goal": "Assemble the FastAPI app, register all routers, configure startup events for DB init/seed, structured logging, error handling, and CORS. Ensure all endpoints are available and protected as required. Entrypoint for Docker.",
+      "files": [
+        {
+          "path": "backend/main.py",
+          "action": "create",
+          "purpose": "FastAPI app factory, router registration, startup events, error handlers, CORS."
+        }
+      ],
+      "dependencies": "Items 1\u20135",
+      "validation": "Build and run backend container; all endpoints are available and pass tests; logs are structured; DB is seeded on first run.",
+      "status": "done",
+      "role_id": "role-be",
+      "role_category": "backend_developer",
+      "wave": 3
+    },
+    {
+      "item_number": 7,
+      "title": "Infrastructure & Deployment \u2014 Docker Compose, env, run.sh, docs",
+      "goal": "Provide complete local orchestration: Docker Compose for backend (and Redis if used), .env.example for all variables, .gitignore/.dockerignore, run.sh for startup/healthcheck, README for setup, and architecture docs. No manual steps required after `./run.sh`.",
+      "files": [
+        {
+          "path": "docker-compose.yml",
+          "action": "create",
+          "purpose": "Backend service, Redis (if used), healthchecks, depends_on."
+        },
+        {
+          "path": ".env.example",
+          "action": "create",
+          "purpose": "All required env vars, with descriptions and example values."
+        },
+        {
+          "path": "run.sh",
+          "action": "create",
+          "purpose": "Validates Docker, builds, starts, waits for health, prints access URL."
+        },
+        {
+          "path": "README.md",
+          "action": "create",
+          "purpose": "Prerequisites, setup, run, test, endpoints, env vars, troubleshooting."
+        },
+        {
+          "path": "docs/architecture.md",
+          "action": "create",
+          "purpose": "System/component diagrams and descriptions."
+        }
+      ],
+      "dependencies": "Items 1\u20136",
+      "validation": "Run `./run.sh` from project root; all containers start, healthchecks pass, backend API is accessible, and README instructions are accurate.",
+      "status": "failed",
+      "role_id": "role-devops",
+      "role_category": "devops_support",
+      "wave": 4
+    },
+    {
+      "item_number": 8,
+      "title": "Frontend Infrastructure Setup (Next.js 14 (App Router))",
+      "goal": "Create ALL foundational Next.js 14 (App Router) files required before any page can run. This item MUST be completed first and completely. Includes: package.json, framework config with /api/* proxy, entrypoint, router / app shell with routes for all pages, base HTTP client (RELATIVE URLs ONLY), auth state management, nginx.conf (proxy /api/* \u2192 backend), multi-stage Dockerfile, and frontend service in docker-compose.yml. READ these context files before implementing: `docs/uiux/design-contract.md`,",
+      "design_specs": {
+        "tech_stack": "Next.js 14 (App Router)",
+        "detected_from": "uiux_contract + spec_content + goal",
+        "critical_constraint": "NEVER use build-time env vars for the API URL (VITE_API_URL, NEXT_PUBLIC_API_URL, NG_APP_API_URL, etc.). ALL HTTP calls MUST use RELATIVE paths (/api/...). The web server (nginx or framework dev proxy) routes /api/* to the backend container.",
+        "proxy_pattern": "Dev: framework config proxy (vite server.proxy, next.config rewrites, angular proxy.conf.json, etc.). Prod: nginx location /api/ { proxy_pass http://backend:23001/api/; }",
+        "api_client": "One shared api.ts (or api.js) module that ONLY uses relative paths. All pages/components import from this module \u2014 no direct fetch() calls in UI code.",
+        "pages": "ListadeOportunidades, CrearOportunidad, EditarOportunidad, DetalledeOportunidad, LoginPage, RegisterPage"
+      },
+      "files": [
+        {
+          "path": "frontend/package.json",
+          "action": "create",
+          "purpose": "next@14, react@18, react-dom@18, typescript. DevDeps: @types/react, @types/node, @playwright/test. Scripts: dev, build, start, lint, test:e2e."
+        },
+        {
+          "path": "frontend/next.config.js",
+          "action": "create",
+          "purpose": "async rewrites() that proxies /api/:path* \u2192 http://backend:23001/api/:path*. This replaces nginx proxy for dev; nginx handles prod. NO NEXT_PUBLIC_API_URL."
+        },
+        {
+          "path": "frontend/tsconfig.json",
+          "action": "create",
+          "purpose": "Next.js TypeScript config with strict mode and @/* path alias."
+        },
+        {
+          "path": "frontend/src/app/layout.tsx",
+          "action": "create",
+          "purpose": "Root layout: <html><body> with QueryClientProvider and AuthProvider."
+        },
+        {
+          "path": "frontend/src/app/page.tsx",
+          "action": "create",
+          "purpose": "Home page (/) \u2014 entry point, redirects based on auth state."
+        },
+        {
+          "path": "frontend/src/lib/api.ts",
+          "action": "create",
+          "purpose": "Base HTTP client using ONLY relative paths: fetch('/api/...'). Reads JWT from localStorage or cookies. Attaches Authorization header. Throws ApiError on non-2xx."
+        },
+        {
+          "path": "frontend/src/contexts/AuthContext.tsx",
+          "action": "create",
+          "purpose": "React context: { user, token, login(), logout() }. login() calls POST /api/auth/login. Exports useAuth() hook."
+        },
+        {
+          "path": "frontend/nginx.conf",
+          "action": "create",
+          "purpose": "nginx: root /usr/share/nginx/html; try_files $uri $uri/ /index.html (SPA). location /api/ { proxy_pass http://backend:23001/api/; proxy_set_header Host $host; proxy_set_header X-Real-IP $remote_addr; } listen 80."
+        },
+        {
+          "path": "frontend/Dockerfile",
+          "action": "create",
+          "purpose": "Stage 1 (node:20-alpine AS builder): npm ci + npm run build. Stage 2 (node:20-alpine): COPY .next + public + package.json, npm ci --production, CMD ['node_modules/.bin/next', 'start']. EXPOSE 3000. (nginx handles /api proxy via nginx.conf in prod)"
+        },
+        {
+          "path": "docker-compose.yml",
+          "action": "modify",
+          "purpose": "Add 'frontend' service: build: { context: ./frontend }, ports: ['3000:80'], depends_on: [backend], network: project_network. NO API_URL env vars in the environment block."
+        }
+      ],
+      "dependencies": "None",
+      "validation": "frontend/package.json exists. A framework config file exists (vite.config.*, next.config.js, angular.json, svelte.config.js, nuxt.config.ts, or equivalent). grep -rn 'http://localhost\\|http://backend\\|http://127\\|API_URL' frontend/src returns ZERO matches \u2014 all API calls use relative paths. frontend/nginx.conf exists with proxy_pass for /api/. frontend/Dockerfile exists with at least two FROM stages (builder + runtime). docker-compose.yml has a 'frontend:' service entry with no *_API_URL environment vars.",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 9,
+      "title": "Lista de Oportunidades Page",
+      "goal": "Implements the Lista de Oportunidades Figma frame. Screenshot: none",
+      "design_specs": {
+        "colors": "page background #F5F7FA, card background #FFFFFF, card border #E5E7EB, CTA button #1A3A5C, CTA text #FFFFFF, table header text #1A1A2E, table row text #1A1A2E, secondary text #6B7280, filter bar background #FFFFFF, filter border #E5E7EB, hover row #F5F7FA, status colors: success #10B981, warning #F59E0B, danger #EF4444, info #3B82F6",
+        "typography": "heading 28px/700 Inter, table header 16px/600 Inter, table row 14px/400 Inter, filter label 14px/500 Inter, body 14px/400 Inter #6B7280, CTA 14px/500 Inter #FFFFFF",
+        "spacing": "card padding 16px, filter bar gap 16px, table row vertical padding 12px, table cell horizontal padding 16px, section gap 32px, pagination gap 8px",
+        "layout": "vertical stack, filter bar at top, CTA button right-aligned above table, table full width, responsive grid (1 column on mobile <768px, 2 columns at \u2265768px), max content width 1200px, centered",
+        "components": "Navbar, Filter Bar, CTA Button, Card, Table Row, Pagination",
+        "states": "CTA button hover (background #2E5A8F), active (background #0D1F33), disabled (background #E5E7EB, text #6B7280), table row hover (background #F5F7FA), filter input focus (border #1A3A5C), loading (skeleton rows), error (inline message #EF4444)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/pages/OpportunitiesListPage.tsx",
+          "action": "create",
+          "purpose": "Lista de Oportunidades main page, renders filter bar, CTA, table, pagination"
+        }
+      ],
+      "dependencies": "Item 13, Item 14, Item 15, Item 16, Item 17, Item 18",
+      "validation": "All hex colors present in CSS, all Figma components rendered, API data from `/api/opportunities` visible in DOM, filter/search/pagination functional, responsive at 768px, no placeholder text",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 6
+    },
+    {
+      "item_number": 10,
+      "title": "Crear Oportunidad Page",
+      "goal": "Implements the Crear Oportunidad Figma frame. Screenshot: none",
+      "design_specs": {
+        "colors": "page background #F5F7FA, card background #FFFFFF, card border #E5E7EB, input border #E5E7EB, input focus border #1A3A5C, label text #1A1A2E, input text #1A1A2E, CTA button #1A3A5C, CTA text #FFFFFF, secondary text #6B7280, error #EF4444",
+        "typography": "heading 22px/600 Inter, label 14px/500 Inter, input 14px/400 Inter, CTA 14px/500 Inter #FFFFFF, body 14px/400 Inter #6B7280",
+        "spacing": "card padding 16px, form field gap 16px, section gap 32px, input padding 8px 12px, CTA margin-top 24px",
+        "layout": "vertical stack, centered card, max width 480px, responsive (full width on mobile <480px)",
+        "components": "Navbar, Card, Input Field, Select Dropdown, CTA Button",
+        "states": "Input focus (border #1A3A5C), error (border #EF4444, caption #EF4444), CTA hover (background #2E5A8F), active (background #0D1F33), disabled (background #E5E7EB, text #6B7280), loading (spinner in button)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/pages/OpportunityCreatePage.tsx",
+          "action": "create",
+          "purpose": "Crear Oportunidad form page, renders form fields and submit CTA"
+        }
+      ],
+      "dependencies": "Item 13, Item 14, Item 15, Item 16",
+      "validation": "All hex colors present in CSS, all Figma components rendered, form posts to `/api/opportunities`, validation errors shown, responsive at 480px, no placeholder text",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 6
+    },
+    {
+      "item_number": 11,
+      "title": "Editar Oportunidad Page",
+      "goal": "Implements the Editar Oportunidad Figma frame. Screenshot: none",
+      "design_specs": {
+        "colors": "page background #F5F7FA, card background #FFFFFF, card border #E5E7EB, input border #E5E7EB, input focus border #1A3A5C, label text #1A1A2E, input text #1A1A2E, CTA button #1A3A5C, CTA text #FFFFFF, secondary text #6B7280, error #EF4444",
+        "typography": "heading 22px/600 Inter, label 14px/500 Inter, input 14px/400 Inter, CTA 14px/500 Inter #FFFFFF, body 14px/400 Inter #6B7280",
+        "spacing": "card padding 16px, form field gap 16px, section gap 32px, input padding 8px 12px, CTA margin-top 24px",
+        "layout": "vertical stack, centered card, max width 480px, responsive (full width on mobile <480px)",
+        "components": "Navbar, Card, Input Field, Select Dropdown, CTA Button",
+        "states": "Input focus (border #1A3A5C), error (border #EF4444, caption #EF4444), CTA hover (background #2E5A8F), active (background #0D1F33), disabled (background #E5E7EB, text #6B7280), loading (spinner in button)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/pages/OpportunityEditPage.tsx",
+          "action": "create",
+          "purpose": "Editar Oportunidad form page, pre-fills fields, renders submit CTA"
+        }
+      ],
+      "dependencies": "Item 13, Item 14, Item 15, Item 16",
+      "validation": "All hex colors present in CSS, all Figma components rendered, form PUTs to `/api/opportunities/{id}`, validation errors shown, responsive at 480px, no placeholder text",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 6
+    },
+    {
+      "item_number": 12,
+      "title": "Detalle de Oportunidad Page",
+      "goal": "Implements the Detalle de Oportunidad Figma frame. Screenshot: none",
+      "design_specs": {
+        "colors": "page background #F5F7FA, card background #FFFFFF, card border #E5E7EB, heading text #1A1A2E, label text #6B7280, value text #1A1A2E, badge success #10B981, badge warning #F59E0B, badge danger #EF4444, badge info #3B82F6, CTA button #1A3A5C, CTA text #FFFFFF",
+        "typography": "heading 22px/600 Inter, label 14px/500 Inter #6B7280, value 16px/400 Inter #1A1A2E, badge 12px/500 Inter #FFFFFF, body 14px/400 Inter #6B7280",
+        "spacing": "card padding 16px, section gap 32px, info row gap 16px, badge padding 4px 12px, CTA margin-top 24px",
+        "layout": "vertical stack, centered card, max width 600px, responsive (full width on mobile <600px)",
+        "components": "Navbar, Card, Badge, CTA Button",
+        "states": "Badge color reflects status/priority, CTA hover (background #2E5A8F), active (background #0D1F33), disabled (background #E5E7EB, text #6B7280)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/pages/OpportunityDetailPage.tsx",
+          "action": "create",
+          "purpose": "Detalle de Oportunidad, renders all opportunity fields and status badges"
+        }
+      ],
+      "dependencies": "Item 13, Item 14, Item 15, Item 17",
+      "validation": "All hex colors present in CSS, all Figma components rendered, API data from `/api/opportunities/{id}` visible in DOM, badges reflect correct status, responsive at 600px, no placeholder text",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 6
+    },
+    {
+      "item_number": 13,
+      "title": "Shared Design Tokens File",
+      "goal": "Centralizes all design tokens for color, typography, spacing, radius, and shadows as per Figma design system.",
+      "design_specs": {
+        "colors": "#1A3A5C, #2E5A8F, #0D1F33, #00A3E0, #33B8E6, #0077A3, #F5F7FA, #FFFFFF, #1A1A2E, #6B7280, #FFFFFF, #E5E7EB, #10B981, #F59E0B, #EF4444, #3B82F6",
+        "typography": "Inter, system-ui, sans-serif; h1 28px/700/1.3, h2 22px/600/1.35, h3 18px/600/1.4, h4 16px/600/1.4, body-lg 16px/400/1.5, body 14px/400/1.5, body-sm 12px/400/1.4, label 14px/500/1.4, caption 12px/400/1.3",
+        "spacing": "xs 4px, sm 8px, md 16px, lg 24px, xl 32px, 2xl 48px",
+        "border_radius": "sm 4px, md 6px, lg 12px, full 9999px",
+        "shadows": "sm 0 1px 2px rgba(0,0,0,0.05), md 0 4px 8px rgba(0,0,0,0.08), lg 0 10px 15px rgba(0,0,0,0.1)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/styles/tokens.ts",
+          "action": "create",
+          "purpose": "Exports all design tokens as JS/TS objects for use in components and Tailwind config"
+        }
+      ],
+      "dependencies": "None",
+      "validation": "All tokens present, hex values and px values match Figma, imported by at least one component/page",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 14,
+      "title": "useOpportunities Hook",
+      "goal": "Provides data fetching, filtering, and mutation logic for opportunities resource.",
+      "design_specs": {},
+      "files": [
+        {
+          "path": "frontend/src/hooks/useOpportunities.ts",
+          "action": "create",
+          "purpose": "React Query hook for `/api/opportunities` (list, create, update, delete, filter)"
+        }
+      ],
+      "dependencies": "None",
+      "validation": "Returns `{ data, loading, error }`, supports filter params, create/update/delete methods, errors surfaced, no absolute URLs",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 15,
+      "title": "useOpportunity Hook",
+      "goal": "Provides data fetching and mutation logic for a single opportunity resource.",
+      "design_specs": {},
+      "files": [
+        {
+          "path": "frontend/src/hooks/useOpportunity.ts",
+          "action": "create",
+          "purpose": "React Query hook for `/api/opportunities/{id}` (get, update, delete)"
+        }
+      ],
+      "dependencies": "None",
+      "validation": "Returns `{ data, loading, error }`, supports update/delete, errors surfaced, no absolute URLs",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 16,
+      "title": "useUsers Hook",
+      "goal": "Provides data fetching logic for users (for responsible/owner select dropdowns).",
+      "design_specs": {},
+      "files": [
+        {
+          "path": "frontend/src/hooks/useUsers.ts",
+          "action": "create",
+          "purpose": "React Query hook for `/api/users` (list)"
+        }
+      ],
+      "dependencies": "None",
+      "validation": "Returns `{ data, loading, error }`, errors surfaced, no absolute URLs",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 17,
+      "title": "useAISummary Hook",
+      "goal": "Provides data fetching logic for AI assistant summaries and recommendations.",
+      "design_specs": {},
+      "files": [
+        {
+          "path": "frontend/src/hooks/useAISummary.ts",
+          "action": "create",
+          "purpose": "React Query hook for `/api/ai/query` (post)"
+        }
+      ],
+      "dependencies": "None",
+      "validation": "Returns `{ data, loading, error }`, errors surfaced, no absolute URLs",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 5
+    },
+    {
+      "item_number": 18,
+      "title": "Shared Table Components",
+      "goal": "Implements reusable Table Row and Pagination components as per Figma design system.",
+      "design_specs": {
+        "colors": "table header text #1A1A2E, row text #1A1A2E, secondary text #6B7280, row hover #F5F7FA, border #E5E7EB, pagination button #FFFFFF, pagination button border #E5E7EB, pagination button active #1A3A5C, pagination button text #1A1A2E",
+        "typography": "header 16px/600 Inter, row 14px/400 Inter, pagination 14px/500 Inter",
+        "spacing": "row vertical padding 12px, cell horizontal padding 16px, pagination gap 8px",
+        "layout": "table full width, responsive (horizontal scroll on mobile <768px), pagination centered below table",
+        "components": "Table Row, Pagination",
+        "states": "Row hover (background #F5F7FA), pagination button hover (background #F5F7FA), active (background #1A3A5C, text #FFFFFF), disabled (text #6B7280)"
+      },
+      "files": [
+        {
+          "path": "frontend/src/components/TableRow.tsx",
+          "action": "create",
+          "purpose": "Renders a single opportunity row with actions"
+        },
+        {
+          "path": "frontend/src/components/Pagination.tsx",
+          "action": "create",
+          "purpose": "Renders pagination controls as per design"
+        }
+      ],
+      "dependencies": "Item 13",
+      "validation": "All hex colors present in CSS, components used in OpportunitiesListPage, responsive at 768px, no placeholder text",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 6
+    },
+    {
+      "item_number": 19,
+      "title": "Frontend E2E Tests \u2014 Full-Stack Integration",
+      "goal": "Write Playwright E2E tests that drive real browser UI events and verify correct backend API responses. RULES: (1) Each test navigates to a real page. (2) Uses page.click()/fill()/select() to trigger actions. (3) Uses page.waitForResponse() to intercept and assert the correct API endpoint was called with correct payload. (4) Asserts backend response data appears in DOM. NO MOCKS \u2014 tests hit the real backend via docker-compose. API contract at `docs/uiux/api-contract.yaml`.",
+      "design_specs": {
+        "intercept_pattern": "await page.waitForResponse(r => r.url().includes('/api/products') && r.status() === 200)",
+        "assertion_pattern": "await expect(page.locator('[data-testid=product-card]')).toHaveCount(greaterThan(0))",
+        "no_mocks": "NEVER use page.route() to return fake data \u2014 always let requests reach the real backend",
+        "auth_pattern": "await page.evaluate(() => localStorage.getItem('token')) to assert JWT stored"
+      },
+      "files": [
+        {
+          "path": "frontend/e2e/auth.spec.ts",
+          "action": "create",
+          "purpose": "Register new user \u2192 intercept POST /api/auth/register, assert 201. Login \u2192 intercept POST /api/auth/login, assert token stored in localStorage. Access protected route \u2192 assert Authorization header sent. Logout \u2192 assert localStorage cleared."
+        },
+        {
+          "path": "frontend/playwright.config.ts",
+          "action": "create",
+          "purpose": "Playwright config: baseURL='http://localhost:3000', testDir='./e2e', timeout=30000. Reference docs/uiux/api-contract.yaml for endpoint paths. No webServer block \u2014 assume docker-compose up is run externally."
+        }
+      ],
+      "dependencies": "Item 18",
+      "validation": "playwright.config.ts exists with baseURL. Each spec file imports from @playwright/test only \u2014 no MSW, no fetch-mock. Tests use page.waitForResponse() to assert API calls \u2014 not just page.goto(). No hardcoded http://localhost:PORT in test assertions \u2014 use baseURL. Auth spec asserts localStorage contains token after login.",
+      "status": "failed",
+      "role_id": "frontend_developer",
+      "role_category": "frontend",
+      "wave": 8
+    },
+    {
+      "item_number": "fix-integration-1",
+      "title": "Integration fix 1: Contract defines GET /api/opportunities but no matching backend route ",
+      "goal": "Contract defines GET /api/opportunities but no matching backend route found\n\nIMPORTANT: After fixing, verify the fix is correct by re-reading the affected files and confirming the issue is fully resolved \u2014 do not leave partial fixes.",
+      "files": [],
+      "dependencies": "All prior items",
+      "validation": "All frontend API calls use consistent prefix pattern; relative imports resolve correctly; npm run build exits with code 0.",
+      "wave": 9,
+      "status": "failed",
+      "is_integration_fix": true
+    },
+    {
+      "item_number": "fix-integration-2",
+      "title": "Integration fix 2: Contract defines POST /api/opportunities but no matching backend route",
+      "goal": "Contract defines POST /api/opportunities but no matching backend route found\n\nIMPORTANT: After fixing, verify the fix is correct by re-reading the affected files and confirming the issue is fully resolved \u2014 do not leave partial fixes.",
+      "files": [],
+      "dependencies": "All prior items",
+      "validation": "All frontend API calls use consistent prefix pattern; relative imports resolve correctly; npm run build exits with code 0.",
+      "wave": 9,
+      "status": "failed",
+      "is_integration_fix": true
+    },
+    {
+      "item_number": "fix-integration-3",
+      "title": "Integration fix 3: Contract defines GET /api/opportunities/{opportunity_id}/ai-summary bu",
+      "goal": "Contract defines GET /api/opportunities/{opportunity_id}/ai-summary but no matching backend route found\n\nIMPORTANT: After fixing, verify the fix is correct by re-reading the affected files and confirming the issue is fully resolved \u2014 do not leave partial fixes.",
+      "files": [],
+      "dependencies": "All prior items",
+      "validation": "All frontend API calls use consistent prefix pattern; relative imports resolve correctly; npm run build exits with code 0.",
+      "wave": 9,
+      "status": "failed",
+      "is_integration_fix": true
+    },
+    {
+      "item_number": "fix-integration-4",
+      "title": "Integration fix 4: Contract defines POST /api/opportunities/{opportunity_id}/ai-summary b",
+      "goal": "Contract defines POST /api/opportunities/{opportunity_id}/ai-summary but no matching backend route found\n\nIMPORTANT: After fixing, verify the fix is correct by re-reading the affected files and confirming the issue is fully resolved \u2014 do not leave partial fixes.",
+      "files": [],
+      "dependencies": "All prior items",
+      "validation": "All frontend API calls use consistent prefix pattern; relative imports resolve correctly; npm run build exits with code 0.",
+      "wave": 9,
+      "status": "failed",
+      "is_integration_fix": true
+    },
+    {
+      "item_number": "fix-integration-5",
+      "title": "Integration fix 5: Contract defines GET /api/users but no matching backend route found",
+      "goal": "Contract defines GET /api/users but no matching backend route found\n\nIMPORTANT: After fixing, verify the fix is correct by re-reading the affected files and confirming the issue is fully resolved \u2014 do not leave partial fixes.",
+      "files": [],
+      "dependencies": "All prior items",
+      "validation": "All frontend API calls use consistent prefix pattern; relative imports resolve correctly; npm run build exits with code 0.",
+      "wave": 9,
+      "status": "failed",
+      "is_integration_fix": true
+    }
+  ],
+  "qa_sync_completed": true,
+  "uiux_sync_completed": true,
+  "integration_check_done": true,
+  "thread_id": "run-5a7bdf79-6bdd-4ba4-b526-b4c0f7cb366a",
+  "timestamp": 1780107725.6896985
+}

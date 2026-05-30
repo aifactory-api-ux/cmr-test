@@ -1,0 +1,41 @@
+# Git
+.git
+.gitignore
+
+# Environment
+.env
+.env.*
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+
+# Testing
+.pytest_cache/
+.coverage
+coverage.json
+*.cover
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Build artifacts
+dist/
+build/
+
+# Node (frontend build handled internally)

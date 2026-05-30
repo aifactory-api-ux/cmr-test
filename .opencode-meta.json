@@ -1,0 +1,15 @@
+{
+  "enums": {
+    "StatusEnum": ["nuevo", "en_proceso", "negociacion", "ganado", "perdido", "desactivado"],
+    "PriorityEnum": ["alta", "media", "baja"],
+    "CurrencyEnum": ["CLP", "USD", "EUR", "MXN"]
+  },
+  "exports": {
+    "backend/shared/models.py": ["StatusEnum", "PriorityEnum", "CurrencyEnum", "UserBase", "UserCreate", "User", "OpportunityBase", "OpportunityCreate", "OpportunityUpdate", "OpportunityFilter", "OpportunityListResponse", "AISummaryBase", "AISummaryCreate", "AISummary", "AIQueryRequest", "AIQueryResponse", "AuthRequest", "AuthResponse", "HealthCheckResponse"],
+    "backend/models.py": ["Base", "User", "Opportunity", "AISummary"],
+    "backend/shared/utils.py": ["generate_uuid", "hash_password", "verify_password", "generate_token", "now_utc", "format_datetime", "parse_datetime", "sanitize_search_query"],
+    "backend/db.py": ["get_db", "get_db_context", "init_db", "seed_db", "engine", "SessionLocal"],
+    "backend/shared/config.py": ["Settings", "init_config", "get_config", "settings"],
+    "backend/schemas.py": ["UserBase", "UserCreate", "User", "OpportunityBase", "OpportunityCreate", "OpportunityUpdate", "OpportunityFilter", "OpportunityListResponse", "AISummaryBase", "AISummaryCreate", "AISummary", "AIQueryRequest", "AIQueryResponse", "AuthRequest", "AuthResponse", "HealthCheckResponse", "StatusEnum", "PriorityEnum", "CurrencyEnum"]
+  }
+}

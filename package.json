@@ -1,0 +1,31 @@
+{
+  "name": "cmr-test",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && npm run build",
+    "test": "cd frontend && npm test",
+    "test:coverage": "cd frontend && npm run test:coverage",
+    "dev": "cd frontend && npm run dev",
+    "lint": "cd frontend && npm run lint"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.0"
+  },
+  "jest": {
+    "preset": "ts-jest",
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^@/(.*)$": "<rootDir>/frontend/src/$1"
+    },
+    "testMatch": [
+      "**/__tests__/**/*.[jt]s?(x)",
+      "**/?(*.)+(spec|test).[jt]s?(x)"
+    ],
+    "transform": {
+      "^.+\\.tsx?$": ["ts-jest", { "tsconfig": "frontend/tsconfig.json" }]
+    },
+    "rootDir": "."
+  }
+}
